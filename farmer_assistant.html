@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌾 AI Farmer Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --soil: #3d2b1f;
+    --leaf: #2d6a2f;
+    --sprout: #4caf50;
+    --sun: #f9a825;
+    --sky: #e8f5e9;
+    --cream: #fdf9f0;
+    --water: #1976d2;
+    --mud: #795548;
+    --accent: #ff7043;
+    --gold: #ffd54f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hind', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 10% 20%, rgba(76,175,80,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(249,168,37,0.08) 0%, transparent 50%);
+  }
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--soil) 0%, var(--leaf) 60%, #1b5e20 100%);
+    padding: 28px 20px 22px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 30px, rgba(255,255,255,0.03) 30px, rgba(255,255,255,0.03) 60px);
+  }
+  .header h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+    letter-spacing: -0.5px;
+  }
+  .header .subtitle {
+    color: var(--gold);
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+  .lang-badges {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px;
+  }
+  .lang-badge {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+  }
+
+  /* MAIN LAYOUT */
+  .container { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+
+  /* LANGUAGE SELECTOR */
+  .lang-section {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    border: 2px solid var(--sky);
+  }
+  .lang-section label {
+    display: block;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--soil);
+    margin-bottom: 12px;
+  }
+  .lang-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+  }
+  .lang-btn {
+    padding: 10px 8px;
+    border: 2.5px solid #e0e0e0;
+    border-radius: 10px;
+    background: #fafafa;
+    cursor: pointer;
+    font-family: 'Baloo 2', cursive;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #555;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .lang-btn:hover { border-color: var(--sprout); color: var(--leaf); background: var(--sky); }
+  .lang-btn.active {
+    border-color: var(--sprout);
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    color: var(--leaf);
+    box-shadow: 0 2px 8px rgba(76,175,80,0.3);
+    transform: translateY(-1px);
+  }
+
+  /* QUICK QUESTIONS */
+  .quick-section {
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .quick-section h3 {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 700;
+    color: var(--soil);
+    margin-bottom: 12px;
+    font-size: 1.05rem;
+  }
+  .quick-grid {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .quick-btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-family: 'Hind', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .quick-btn.green { background: #e8f5e9; color: var(--leaf); border: 2px solid #a5d6a7; }
+  .quick-btn.blue  { background: #e3f2fd; color: #1565c0; border: 2px solid #90caf9; }
+  .quick-btn.orange { background: #fff3e0; color: #e65100; border: 2px solid #ffcc02; }
+  .quick-btn.teal { background: #e0f7fa; color: #00695c; border: 2px solid #80cbc4; }
+  .quick-btn.purple { background: #f3e5f5; color: #6a1b9a; border: 2px solid #ce93d8; }
+  .quick-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+
+  /* INPUT AREA */
+  .input-section {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    border: 2px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .input-section:focus-within { border-color: var(--sprout); }
+  .input-section label {
+    display: block;
+    font-family: 'Baloo 2', cursive;
+    font-weight: 700;
+    color: var(--soil);
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+  }
+  textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-family: 'Hind', sans-serif;
+    font-size: 1rem;
+    resize: vertical;
+    min-height: 90px;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #fafafa;
+    color: #333;
+  }
+  textarea:focus { border-color: var(--sprout); background: #fff; }
+  .btn-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .btn-primary {
+    padding: 12px 28px;
+    background: linear-gradient(135deg, var(--sprout), var(--leaf));
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 3px 10px rgba(76,175,80,0.4);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 16px rgba(76,175,80,0.5); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .btn-voice {
+    padding: 12px 20px;
+    background: #fff;
+    color: var(--accent);
+    border: 2.5px solid var(--accent);
+    border-radius: 12px;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .btn-voice.recording {
+    background: var(--accent);
+    color: #fff;
+    animation: pulse-rec 1s infinite;
+  }
+  @keyframes pulse-rec {
+    0%,100% { box-shadow: 0 0 0 0 rgba(255,112,67,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(255,112,67,0); }
+  }
+  .btn-voice:hover:not(.recording) { background: #fff3f0; }
+  .btn-clear {
+    padding: 12px 18px;
+    background: #fff;
+    color: #999;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-family: 'Hind', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: auto;
+  }
+  .btn-clear:hover { border-color: #bbb; color: #666; }
+
+  /* CHAT */
+  .chat-section {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    min-height: 200px;
+  }
+  .chat-section h3 {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 700;
+    color: var(--soil);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #aaa;
+  }
+  .empty-state .emoji { font-size: 3rem; display: block; margin-bottom: 12px; }
+  .empty-state p { font-size: 1rem; color: #bbb; }
+
+  .chat-bubble {
+    margin-bottom: 20px;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:none; } }
+  .bubble-user {
+    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+    border-left: 4px solid var(--water);
+    padding: 14px 16px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+  .bubble-user .who {
+    font-weight: 700; color: #1565c0; font-size: 0.88rem; margin-bottom: 5px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .bubble-user .text { color: #333; font-size: 0.98rem; }
+  .bubble-ai {
+    background: linear-gradient(135deg, #f1f8e9, #dcedc8);
+    border-left: 4px solid var(--sprout);
+    padding: 14px 16px;
+    border-radius: 12px;
+  }
+  .bubble-ai .who {
+    font-weight: 700; color: var(--leaf); font-size: 0.88rem; margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .bubble-ai .who-left { display: flex; align-items: center; gap: 5px; }
+  .bubble-ai .text { color: #333; font-size: 0.96rem; line-height: 1.65; }
+  .bubble-ai .text strong { color: var(--leaf); }
+
+  /* SPEAK BUTTON */
+  .speak-btn {
+    padding: 5px 12px;
+    background: var(--sprout);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+    transition: all 0.2s;
+  }
+  .speak-btn:hover { background: var(--leaf); }
+  .speak-btn.speaking { background: var(--accent); animation: pulse-rec 1s infinite; }
+
+  /* STATUS */
+  .status-bar {
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    border: 1.5px solid #a5d6a7;
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+    color: var(--leaf);
+    font-weight: 600;
+    display: none;
+    align-items: center; gap: 8px;
+  }
+  .status-bar.visible { display: flex; }
+  .status-bar.error { background: #ffebee; border-color: #ef9a9a; color: #c62828; }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 3px solid rgba(76,175,80,0.3);
+    border-top-color: var(--sprout);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* VOICE STATUS */
+  .voice-status {
+    font-size: 0.82rem; color: var(--accent); margin-top: 6px;
+    min-height: 18px; font-weight: 600;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 24px 16px;
+    color: #999;
+    font-size: 0.85rem;
+  }
+  .helpline {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #fff3e0;
+    border: 2px solid #ffcc02;
+    border-radius: 25px;
+    padding: 7px 18px;
+    color: #e65100;
+    font-weight: 700;
+    font-family: 'Baloo 2', cursive;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 600px) {
+    .lang-grid { grid-template-columns: repeat(2, 1fr); }
+    .btn-row { flex-direction: column; }
+    .btn-clear { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>🌾 AI Farmer Assistant</h1>
+  <div class="subtitle">REAL AI • VOICE INPUT & OUTPUT • MULTILINGUAL</div>
+  <div class="lang-badges">
+    <span class="lang-badge">🇮🇳 English</span>
+    <span class="lang-badge">हिंदी</span>
+    <span class="lang-badge">తెలుగు</span>
+    <span class="lang-badge">தமிழ்</span>
+    <span class="lang-badge">मराठी</span>
+    <span class="lang-badge">ಕನ್ನಡ</span>
+    <span class="lang-badge">ગુજરાતી</span>
+    <span class="lang-badge">ਪੰਜਾਬੀ</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- LANGUAGE SELECTOR -->
+  <div class="lang-section">
+    <label>🌐 Select Response Language — <strong>भाषा चुनें / భాషా ఎంపిక / மொழி தேர்வு</strong></label>
+    <div class="lang-grid" id="langGrid">
+      <button class="lang-btn active" data-lang="English" data-voice="en-IN" onclick="selectLang(this)">🇬🇧 <strong>English</strong></button>
+      <button class="lang-btn" data-lang="Hindi" data-voice="hi-IN" onclick="selectLang(this)">🇮🇳 <strong>हिंदी</strong><br><small>Hindi</small></button>
+      <button class="lang-btn" data-lang="Telugu" data-voice="te-IN" onclick="selectLang(this)">🌺 <strong>తెలుగు</strong><br><small>Telugu</small></button>
+      <button class="lang-btn" data-lang="Tamil" data-voice="ta-IN" onclick="selectLang(this)">🌸 <strong>தமிழ்</strong><br><small>Tamil</small></button>
+      <button class="lang-btn" data-lang="Marathi" data-voice="mr-IN" onclick="selectLang(this)">🎭 <strong>मराठी</strong><br><small>Marathi</small></button>
+      <button class="lang-btn" data-lang="Kannada" data-voice="kn-IN" onclick="selectLang(this)">🏛️ <strong>ಕನ್ನಡ</strong><br><small>Kannada</small></button>
+      <button class="lang-btn" data-lang="Gujarati" data-voice="gu-IN" onclick="selectLang(this)">🎪 <strong>ગુજરાતી</strong><br><small>Gujarati</small></button>
+      <button class="lang-btn" data-lang="Punjabi" data-voice="pa-IN" onclick="selectLang(this)">🌾 <strong>ਪੰਜਾਬੀ</strong><br><small>Punjabi</small></button>
+    </div>
+  </div>
+
+  <!-- QUICK QUESTIONS -->
+  <div class="quick-section">
+    <h3>⚡ Quick Questions (ਤੁਰੰਤ ਸਵਾਲ / त्वरित प्रश्न)</h3>
+    <div class="quick-grid">
+      <button class="quick-btn green" onclick="setQuick('disease')">🌿 Disease & Pest Control</button>
+      <button class="quick-btn blue" onclick="setQuick('fertilizer')">💊 Fertilizer Guide</button>
+      <button class="quick-btn orange" onclick="setQuick('market')">💰 Market Prices</button>
+      <button class="quick-btn teal" onclick="setQuick('irrigation')">💧 Irrigation Help</button>
+      <button class="quick-btn purple" onclick="setQuick('scheme')">🏛️ Government Schemes</button>
+      <button class="quick-btn green" onclick="setQuick('organic')">🌱 Organic Farming</button>
+      <button class="quick-btn blue" onclick="setQuick('soil')">🪨 Soil Health Test</button>
+      <button class="quick-btn orange" onclick="setQuick('weather')">🌦️ Crop & Weather</button>
+    </div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="input-section">
+    <label>✍️ Ask Your Question — <strong>अपना सवाल पूछें / మీ ప్రశ్న అడగండి</strong></label>
+    <textarea id="questionInput" placeholder="Type in any language... e.g.:
+• My tomato leaves are turning yellow
+• मेरी फसल में झुलसा रोग लग गया है
+• నా వరి పంటలో తెగుళ్లు వస్తున్నాయి
+• என் தக்காளி செடிகளில் நோய் உள்ளது"></textarea>
+    <div class="voice-status" id="voiceStatus"></div>
+    <div class="btn-row">
+      <button class="btn-primary" id="sendBtn" onclick="sendQuestion()">
+        <span>📤</span> Get Answer
+      </button>
+      <button class="btn-voice" id="voiceBtn" onclick="toggleVoice()">
+        <span id="voiceIcon">🎤</span> <span id="voiceText">Voice Input</span>
+      </button>
+      <button class="btn-clear" onclick="clearChat()">🗑️ Clear Chat</button>
+    </div>
+  </div>
+
+  <!-- STATUS -->
+  <div class="status-bar" id="statusBar">
+    <div class="spinner" id="statusSpinner"></div>
+    <span id="statusText">Getting AI answer...</span>
+  </div>
+
+  <!-- CHAT HISTORY -->
+  <div class="chat-section">
+    <h3>💬 Conversation — <span style="font-size:0.85rem; color:#888; font-weight:500;">AI answers in your chosen language</span></h3>
+    <div id="chatHistory">
+      <div class="empty-state">
+        <span class="emoji">🌾</span>
+        <p>Ask me anything about farming! I'll answer in your language with voice too.</p>
+        <p style="margin-top:8px; color:#ccc; font-size:0.85rem;">Crops • Diseases • Fertilizers • Market • Government Schemes</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div><span class="helpline">📞 Kisan Call Center: 1800-180-1551 (24/7 Free)</span></div>
+  <p>© 2024 AI Farmer Assistant | Real AI-Powered | Made for Indian Farmers 🇮🇳</p>
+</div>
+
+<script>
+// =====================================
+// STATE
+// =====================================
+let selectedLang = 'English';
+let selectedVoice = 'en-IN';
+let isRecording = false;
+let recognition = null;
+let chatHistory = [];
+let currentSpeech = null;
+
+const LANG_NAMES = {
+  English: 'English', Hindi: 'हिंदी', Telugu: 'తెలుగు',
+  Tamil: 'தமிழ்', Marathi: 'मराठी', Kannada: 'ಕನ್ನಡ',
+  Gujarati: 'ગુજરાતી', Punjabi: 'ਪੰਜਾਬੀ'
+};
+
+const QUICK_QUESTIONS = {
+  disease: {
+    English: "What are common diseases in tomato and paddy crops and how to treat them?",
+    Hindi: "टमाटर और धान में आम रोग कौन से हैं और उनका इलाज कैसे करें?",
+    Telugu: "టమాటో మరియు వరి పంటలలో సాధారణ వ్యాధులు ఏవి మరియు వాటిని ఎలా నివారించాలి?",
+    Tamil: "தக்காளி மற்றும் நெல் பயிரில் உள்ள நோய்கள் என்ன, சிகிச்சை எப்படி?",
+    Marathi: "टमाटर आणि भातामध्ये सामान्य रोग कोणते आहेत आणि उपचार कसे करावे?",
+    Kannada: "ಟೊಮೆಟೊ ಮತ್ತು ಭತ್ತದಲ್ಲಿ ಸಾಮಾನ್ಯ ರೋಗಗಳು ಯಾವುವು ಮತ್ತು ಚಿಕಿತ್ಸೆ ಹೇಗೆ?",
+    Gujarati: "ટામેટાં અને ડાંગરમાં સામાન્ય રોગો કયા છે અને સારવાર કેવી રીતે કરવી?",
+    Punjabi: "ਟਮਾਟਰ ਅਤੇ ਝੋਨੇ ਵਿੱਚ ਆਮ ਬਿਮਾਰੀਆਂ ਕਿਹੜੀਆਂ ਹਨ ਅਤੇ ਇਲਾਜ ਕਿਵੇਂ ਕਰੀਏ?"
+  },
+  fertilizer: {
+    English: "What is the correct fertilizer schedule and doses for rice and tomato crops per acre?",
+    Hindi: "धान और टमाटर के लिए प्रति एकड़ उर्वरक की सही मात्रा और समय बताएं?",
+    Telugu: "వరి మరియు టమాటో పంటలకు ఎకరాకు ఎరువు మోతాదు మరియు షెడ్యూల్ ఏమిటి?",
+    Tamil: "நெல் மற்றும் தக்காளிக்கு ஏக்கருக்கு சரியான உர அட்டவணை என்ன?",
+    Marathi: "भात आणि टमाटरसाठी प्रति एकर खत वेळापत्रक आणि प्रमाण सांगा?",
+    Kannada: "ಭತ್ತ ಮತ್ತು ಟೊಮೆಟೊಗೆ ಎಕರೆಗೆ ಗೊಬ್ಬರದ ಪ್ರಮಾಣ ಮತ್ತು ವೇಳಾಪಟ್ಟಿ ಏನು?",
+    Gujarati: "ડાંગર અને ટામેટા માટે એકર દીઠ ખાતરની સાચી માત્રા અને સમય શું છે?",
+    Punjabi: "ਝੋਨੇ ਅਤੇ ਟਮਾਟਰ ਲਈ ਪ੍ਰਤੀ ਏਕੜ ਖਾਦ ਦੀ ਸਹੀ ਮਾਤਰਾ ਅਤੇ ਸਮਾਂ ਦੱਸੋ?"
+  },
+  market: {
+    English: "What are current market prices for wheat, rice, tomato and cotton? When is the best time to sell?",
+    Hindi: "गेहूं, चावल, टमाटर और कपास के वर्तमान बाजार भाव क्या हैं? बेचने का सबसे अच्छा समय कब है?",
+    Telugu: "గోధుమ, బియ్యం, టమాటో మరియు పత్తి యొక్క ప్రస్తుత మార్కెట్ ధరలు ఏమిటి?",
+    Tamil: "கோதுமை, அரிசி, தக்காளி மற்றும் பருத்தியின் தற்போதைய சந்தை விலைகள் என்ன?",
+    Marathi: "गहू, तांदूळ, टमाटर आणि कापसाचे सध्याचे बाजारभाव काय आहेत?",
+    Kannada: "ಗೋಧಿ, ಅಕ್ಕಿ, ಟೊಮೆಟೊ ಮತ್ತು ಹತ್ತಿ ಪ್ರಸ್ತುತ ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಏನು?",
+    Gujarati: "ઘઉં, ચોખા, ટામેટા અને કપાસના હાલના બજાર ભાવ શું છે?",
+    Punjabi: "ਕਣਕ, ਚੌਲ, ਟਮਾਟਰ ਅਤੇ ਕਪਾਹ ਦੇ ਮੌਜੂਦਾ ਬਜ਼ਾਰ ਭਾਅ ਕੀ ਹਨ?"
+  },
+  irrigation: {
+    English: "Best irrigation methods for tomato and cotton crops? How to apply for drip irrigation subsidy?",
+    Hindi: "टमाटर और कपास के लिए सबसे अच्छी सिंचाई विधि क्या है? ड्रिप सिंचाई सब्सिडी कैसे मिलती है?",
+    Telugu: "టమాటో మరియు పత్తికి ఉత్తమ నీటిపారుదల పద్ధతి ఏది? డ్రిప్ ఇరిగేషన్ సబ్సిడీ ఎలా పొందాలి?",
+    Tamil: "தக்காளி மற்றும் பருத்திக்கு சிறந்த நீர்ப்பாசன முறை என்ன? சொட்டு நீர்ப்பாசன மானியம் எப்படி பெறுவது?",
+    Marathi: "टमाटर आणि कापसासाठी सर्वोत्तम सिंचन पद्धत कोणती? ड्रिप सिंचन अनुदान कसे मिळवावे?",
+    Kannada: "ಟೊಮೆಟೊ ಮತ್ತು ಹತ್ತಿಗೆ ಉತ್ತಮ ನೀರಾವರಿ ವಿಧಾನ ಯಾವುದು? ಡ್ರಿಪ್ ಸಬ್ಸಿಡಿ ಹೇಗೆ ಪಡೆಯುವುದು?",
+    Gujarati: "ટામેટા અને કપાસ માટે શ્રેષ્ઠ સિંચાઈ પદ્ધતિ ક્યી છે? ડ્રિપ સબ્સિડી કેવી રીતે મળે?",
+    Punjabi: "ਟਮਾਟਰ ਅਤੇ ਕਪਾਹ ਲਈ ਸਭ ਤੋਂ ਵਧੀਆ ਸਿੰਚਾਈ ਵਿਧੀ ਕਿਹੜੀ ਹੈ?"
+  },
+  scheme: {
+    English: "What government schemes are available for farmers? How to apply for PM-KISAN and crop insurance?",
+    Hindi: "किसानों के लिए कौन-कौन सी सरकारी योजनाएं उपलब्ध हैं? PM-KISAN और फसल बीमा कैसे लें?",
+    Telugu: "రైతులకు అందుబాటులో ఉన్న ప్రభుత్వ పథకాలు ఏవి? PM-KISAN మరియు పంట బీమా ఎలా పొందాలి?",
+    Tamil: "விவசாயிகளுக்கு என்ன அரசு திட்டங்கள் உள்ளன? PM-KISAN மற்றும் பயிர் காப்பீடு எப்படி பெறுவது?",
+    Marathi: "शेतकऱ्यांसाठी कोणत्या सरकारी योजना आहेत? PM-KISAN आणि पीक विमा कसा मिळवावा?",
+    Kannada: "ರೈತರಿಗೆ ಯಾವ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳಿವೆ? PM-KISAN ಮತ್ತು ಬೆಳೆ ವಿಮೆ ಹೇಗೆ ಪಡೆಯುವುದು?",
+    Gujarati: "ખેડૂતો માટે ક્ઈ સરકારી યોજનાઓ ઉપલબ્ધ છે? PM-KISAN અને પાક વીમો કેવી રીતે મળે?",
+    Punjabi: "ਕਿਸਾਨਾਂ ਲਈ ਕਿਹੜੀਆਂ ਸਰਕਾਰੀ ਯੋਜਨਾਵਾਂ ਉਪਲਬਧ ਹਨ? PM-KISAN ਅਤੇ ਫਸਲ ਬੀਮਾ ਕਿਵੇਂ ਮਿਲਦਾ ਹੈ?"
+  },
+  organic: {
+    English: "How to start organic farming? What are the benefits and certification process in India?",
+    Hindi: "जैविक खेती कैसे शुरू करें? भारत में इसके फायदे और प्रमाणीकरण प्रक्रिया क्या है?",
+    Telugu: "సేంద్రీయ వ్యవసాయం ఎలా ప్రారంభించాలి? భారతదేశంలో దాని ప్రయోజనాలు ఏమిటి?",
+    Tamil: "இயற்கை விவசாயம் எப்படி தொடங்குவது? இந்தியாவில் நன்மைகள் மற்றும் சான்றிதழ் பெறுவது எப்படி?",
+    Marathi: "सेंद्रिय शेती कशी सुरू करावी? भारतात फायदे आणि प्रमाणपत्र प्रक्रिया काय आहे?",
+    Kannada: "ಸಾವಯವ ಕೃಷಿ ಹೇಗೆ ಪ್ರಾರಂಭಿಸುವುದು? ಭಾರತದಲ್ಲಿ ಪ್ರಯೋಜನಗಳು ಮತ್ತು ಪ್ರಮಾಣೀಕರಣ ಪ್ರಕ್ರಿಯೆ ಏನು?",
+    Gujarati: "ઓર્ગેનિક ખેતી કેવી રીતે શરૂ કરવી? ભારતમાં ફાયદા અને સર્ટિફિકેશન શું છે?",
+    Punjabi: "ਜੈਵਿਕ ਖੇਤੀ ਕਿਵੇਂ ਸ਼ੁਰੂ ਕਰੀਏ? ਭਾਰਤ ਵਿੱਚ ਫਾਇਦੇ ਅਤੇ ਸਰਟੀਫਿਕੇਸ਼ਨ ਕੀ ਹੈ?"
+  },
+  soil: {
+    English: "How to do soil health test? What nutrients to check and how to improve soil quality?",
+    Hindi: "मिट्टी की जांच कैसे करें? कौन से पोषक तत्व चेक करें और मिट्टी की गुणवत्ता कैसे सुधारें?",
+    Telugu: "మట్టి ఆరోగ్య పరీక్ష ఎలా చేయాలి? ఏ పోషకాలు తనిఖీ చేయాలి మరియు నేల నాణ్యత ఎలా మెరుగుపరచాలి?",
+    Tamil: "மண் ஆரோக்கிய பரிசோதனை எப்படி செய்வது? எந்த ஊட்டச்சத்துக்களை சரிபார்க்க வேண்டும்?",
+    Marathi: "माती आरोग्य तपासणी कशी करावी? कोणते पोषक तपासावे आणि मातीची गुणवत्ता कशी सुधारावी?",
+    Kannada: "ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಪರೀಕ್ಷೆ ಹೇಗೆ ಮಾಡುವುದು? ಯಾವ ಪೋಷಕಾಂಶಗಳನ್ನು ಪರಿಶೀಲಿಸಬೇಕು?",
+    Gujarati: "જમીન આરોગ્ય પરીક્ષણ કેવી રીતે કરવું? કયા પોષક તત્વો ચકાસવા અને ગુણવત્તા કેવી રીતે સુધારવી?",
+    Punjabi: "ਮਿੱਟੀ ਦੀ ਜਾਂਚ ਕਿਵੇਂ ਕਰੀਏ? ਕਿਹੜੇ ਪੌਸ਼ਟਿਕ ਤੱਤ ਚੈੱਕ ਕਰੀਏ ਅਤੇ ਮਿੱਟੀ ਦੀ ਗੁਣਵੱਤਾ ਕਿਵੇਂ ਸੁਧਾਰੀਏ?"
+  },
+  weather: {
+    English: "How does weather affect crops? What precautions to take before and after rain or drought?",
+    Hindi: "मौसम फसलों को कैसे प्रभावित करता है? बारिश या सूखे से पहले और बाद में क्या सावधानियां बरतें?",
+    Telugu: "వాతావరణం పంటలను ఎలా ప్రభావితం చేస్తుంది? వర్షం లేదా కరువుకు ముందు మరియు తర్వాత ఏ జాగ్రత్తలు తీసుకోవాలి?",
+    Tamil: "வானிலை பயிர்களை எவ்வாறு பாதிக்கிறது? மழை அல்லது வறட்சிக்கு முன்பும் பின்பும் என்ன முன்னெச்சரிக்கைகள் எடுக்க வேண்டும்?",
+    Marathi: "हवामान पिकांवर कसा परिणाम करते? पाऊस किंवा दुष्काळाआधी आणि नंतर काय खबरदारी घ्यावी?",
+    Kannada: "ಹವಾಮಾನ ಬೆಳೆಗಳ ಮೇಲೆ ಹೇಗೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ? ಮಳೆ ಅಥವಾ ಬರಕ್ಕೆ ಮುಂಚೆ ಮತ್ತು ನಂತರ ಏನು ಎಚ್ಚರಿಕೆ ತೆಗೆದುಕೊಳ್ಳಬೇಕು?",
+    Gujarati: "હવામાન પાક પર કેવી અસર કરે છે? વરસાદ અથવા દુષ્કાળ પહેલા અને પછી શું સાવચેતી રાખવી?",
+    Punjabi: "ਮੌਸਮ ਫਸਲਾਂ ਨੂੰ ਕਿਵੇਂ ਪ੍ਰਭਾਵਿਤ ਕਰਦਾ ਹੈ? ਮੀਂਹ ਜਾਂ ਸੋਕੇ ਤੋਂ ਪਹਿਲਾਂ ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਕੀ ਸਾਵਧਾਨੀਆਂ ਰੱਖੀਏ?"
+  }
+};
+
+// =====================================
+// LANGUAGE SELECTION
+// =====================================
+function selectLang(btn) {
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedLang = btn.dataset.lang;
+  selectedVoice = btn.dataset.voice;
+  // Update recognition language
+  if (recognition) {
+    recognition.lang = selectedVoice;
+  }
+}
+
+// =====================================
+// QUICK QUESTIONS
+// =====================================
+function setQuick(type) {
+  const q = QUICK_QUESTIONS[type];
+  const text = q[selectedLang] || q['English'];
+  document.getElementById('questionInput').value = text;
+  document.getElementById('questionInput').focus();
+}
+
+// =====================================
+// VOICE INPUT (Web Speech API)
+// =====================================
+function setupRecognition() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) return null;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const rec = new SR();
+  rec.continuous = false;
+  rec.interimResults = true;
+  rec.lang = selectedVoice;
+
+  rec.onstart = () => {
+    isRecording = true;
+    document.getElementById('voiceBtn').classList.add('recording');
+    document.getElementById('voiceIcon').textContent = '⏹️';
+    document.getElementById('voiceText').textContent = 'Stop Recording';
+    document.getElementById('voiceStatus').textContent = '🔴 Listening... Speak now!';
+  };
+  rec.onresult = (e) => {
+    let transcript = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      transcript += e.results[i][0].transcript;
+    }
+    document.getElementById('questionInput').value = transcript;
+    document.getElementById('voiceStatus').textContent = `📝 Heard: "${transcript.substring(0,60)}${transcript.length>60?'...':''}"`;
+  };
+  rec.onerror = (e) => {
+    stopVoice();
+    let msg = '⚠️ Voice error: ' + e.error;
+    if (e.error === 'not-allowed') msg = '⚠️ Microphone access denied. Please allow microphone.';
+    if (e.error === 'network') msg = '⚠️ Network error. Please check connection.';
+    document.getElementById('voiceStatus').textContent = msg;
+  };
+  rec.onend = () => stopVoice();
+  return rec;
+}
+
+function toggleVoice() {
+  if (isRecording) {
+    if (recognition) recognition.stop();
+    stopVoice();
+    return;
+  }
+  recognition = setupRecognition();
+  if (!recognition) {
+    document.getElementById('voiceStatus').textContent = '⚠️ Voice not supported in this browser. Use Chrome or Edge.';
+    return;
+  }
+  recognition.lang = selectedVoice;
+  try { recognition.start(); }
+  catch(e) { document.getElementById('voiceStatus').textContent = '⚠️ Could not start microphone: ' + e.message; }
+}
+
+function stopVoice() {
+  isRecording = false;
+  const btn = document.getElementById('voiceBtn');
+  btn.classList.remove('recording');
+  document.getElementById('voiceIcon').textContent = '🎤';
+  document.getElementById('voiceText').textContent = 'Voice Input';
+  setTimeout(() => {
+    if (document.getElementById('voiceStatus').textContent.startsWith('🔴')) {
+      document.getElementById('voiceStatus').textContent = '';
+    }
+  }, 3000);
+}
+
+// =====================================
+// TEXT TO SPEECH
+// =====================================
+function speakText(text, btnEl) {
+  if ('speechSynthesis' in window) {
+    // Stop any current speech
+    window.speechSynthesis.cancel();
+    if (btnEl.classList.contains('speaking')) {
+      btnEl.classList.remove('speaking');
+      btnEl.innerHTML = '🔊 Speak';
+      return;
+    }
+    // Clean text (remove markdown symbols)
+    const clean = text.replace(/\*\*/g,'').replace(/\*/g,'').replace(/#{1,3}/g,'').replace(/✅/g,'').replace(/emoji/g,'');
+    const utt = new SpeechSynthesisUtterance(clean.substring(0, 1500));
+    utt.lang = selectedVoice;
+    utt.rate = 0.9;
+    utt.pitch = 1;
+    // Try to find a matching voice
+    const voices = window.speechSynthesis.getVoices();
+    const match = voices.find(v => v.lang.startsWith(selectedVoice.split('-')[0]));
+    if (match) utt.voice = match;
+    btnEl.classList.add('speaking');
+    btnEl.innerHTML = '⏹️ Stop';
+    utt.onend = () => { btnEl.classList.remove('speaking'); btnEl.innerHTML = '🔊 Speak'; };
+    utt.onerror = () => { btnEl.classList.remove('speaking'); btnEl.innerHTML = '🔊 Speak'; };
+    window.speechSynthesis.speak(utt);
+  } else {
+    alert('Text-to-speech not supported in this browser.');
+  }
+}
+
+// =====================================
+// SEND QUESTION → CLAUDE API
+// =====================================
+async function sendQuestion() {
+  const question = document.getElementById('questionInput').value.trim();
+  if (!question) {
+    showStatus('⚠️ Please type or speak a question first.', true);
+    return;
+  }
+  const sendBtn = document.getElementById('sendBtn');
+  sendBtn.disabled = true;
+  sendBtn.innerHTML = '<span>⏳</span> Getting Answer...';
+  showStatus('🌱 Asking AI Farmer Assistant...', false);
+
+  // Build system prompt
+  const systemPrompt = `You are an expert AI Farmer Assistant for Indian farmers. 
+CRITICAL INSTRUCTION: You MUST respond ONLY in ${selectedLang} language (${LANG_NAMES[selectedLang]}).
+If the user writes in any language, your response must be in ${selectedLang} ONLY.
+
+You are an expert in:
+- Crop diseases, pest identification and organic/chemical treatments
+- Fertilizer recommendations with exact doses per acre for Indian crops
+- Market prices, MSP, selling strategies, e-NAM platform
+- Irrigation techniques, drip/sprinkler subsidies under PMKSY
+- Government schemes: PM-KISAN, PMFBY crop insurance, KCC, Soil Health Card, PM-KUSUM, PKVY
+- Indian climate and seasonal cropping patterns (Kharif, Rabi, Zaid)
+- Organic farming certification and PKVY scheme
+
+Format your response clearly with:
+- Bold headings using **heading**
+- Specific quantities, costs in ₹, dosage rates
+- Practical actionable advice
+- Government helpline numbers when relevant
+- Keep response focused and useful for a farmer
+
+Always be helpful, use simple language appropriate for farmers.`;
+
+  // Add to chat
+  chatHistory.push({ user: question, lang: selectedLang, time: new Date() });
+  renderChats();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: question }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error?.message || `HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const aiText = data.content?.map(c => c.text || '').join('') || 'No response received.';
+
+    chatHistory[chatHistory.length - 1].ai = aiText;
+    chatHistory[chatHistory.length - 1].aiLang = selectedLang;
+    hideStatus();
+    renderChats();
+    document.getElementById('questionInput').value = '';
+    document.getElementById('voiceStatus').textContent = '';
+
+  } catch (err) {
+    chatHistory[chatHistory.length - 1].ai = `⚠️ Error: ${err.message}. Please check your internet connection and try again.`;
+    chatHistory[chatHistory.length - 1].error = true;
+    hideStatus();
+    renderChats();
+  } finally {
+    sendBtn.disabled = false;
+    sendBtn.innerHTML = '<span>📤</span> Get Answer';
+  }
+}
+
+// =====================================
+// RENDER CHATS
+// =====================================
+function renderChats() {
+  const container = document.getElementById('chatHistory');
+  if (chatHistory.length === 0) {
+    container.innerHTML = `<div class="empty-state"><span class="emoji">🌾</span><p>Ask me anything about farming! I'll answer in your language with voice too.</p><p style="margin-top:8px; color:#ccc; font-size:0.85rem;">Crops • Diseases • Fertilizers • Market • Government Schemes</p></div>`;
+    return;
+  }
+  container.innerHTML = chatHistory.slice().reverse().map((chat, idx) => {
+    const realIdx = chatHistory.length - 1 - idx;
+    return `
+    <div class="chat-bubble">
+      <div class="bubble-user">
+        <div class="who">👨‍🌾 You (${chat.lang}) <span style="margin-left:auto; color:#aaa; font-weight:400; font-size:0.78rem;">${formatTime(chat.time)}</span></div>
+        <div class="text">${escHtml(chat.user)}</div>
+      </div>
+      ${chat.ai ? `
+      <div class="bubble-ai">
+        <div class="who">
+          <div class="who-left">🤖 AI Assistant <span style="background:#e8f5e9; color:#2d6a2f; border-radius:10px; padding:2px 8px; font-size:0.78rem; margin-left:5px;">${LANG_NAMES[chat.aiLang]||chat.aiLang}</span></div>
+          <button class="speak-btn" id="speakBtn_${realIdx}" onclick="speakText(${JSON.stringify(chat.ai)}, this)">🔊 Speak</button>
+        </div>
+        <div class="text">${formatAI(chat.ai)}</div>
+      </div>` : `<div class="bubble-ai"><div class="who"><div class="who-left">🤖 AI Assistant</div></div><div class="text"><span class="spinner" style="display:inline-block; margin-right:6px;"></span> Generating answer in ${LANG_NAMES[chat.lang]}...</div></div>`}
+    </div>
+    ${realIdx > 0 ? '<hr style="border:none; border-top:1px solid #f0f0f0; margin:10px 0;">' : ''}
+    `;
+  }).join('');
+}
+
+function formatTime(d) {
+  if (!d) return '';
+  return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function formatAI(text) {
+  return escHtml(text)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br>');
+}
+
+// =====================================
+// STATUS
+// =====================================
+function showStatus(msg, isError) {
+  const bar = document.getElementById('statusBar');
+  bar.classList.add('visible');
+  if (isError) { bar.classList.add('error'); document.getElementById('statusSpinner').style.display='none'; }
+  else { bar.classList.remove('error'); document.getElementById('statusSpinner').style.display='block'; }
+  document.getElementById('statusText').textContent = msg;
+}
+function hideStatus() {
+  document.getElementById('statusBar').classList.remove('visible');
+}
+
+// =====================================
+// CLEAR CHAT
+// =====================================
+function clearChat() {
+  chatHistory = [];
+  renderChats();
+}
+
+// =====================================
+// ENTER KEY
+// =====================================
+document.getElementById('questionInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && e.ctrlKey) sendQuestion();
+});
+
+// Init voices for TTS
+if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+</script>
+</body>
+</html>
