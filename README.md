@@ -1,25 +1,46 @@
-# 🌾 Farm Vision AI – AI Farmer Assistant
+<div align="center">
 
-**A multilingual, voice-enabled AI assistant that gives Indian farmers practical agricultural advice in their own language.**
+# 🌾 FarmVision AI
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
-![Claude API](https://img.shields.io/badge/Powered%20by-Claude%20API-D97757)
-![Languages](https://img.shields.io/badge/Languages-8-green)
+### Smart Farmer Advisor — AI-powered crop care in your own language
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Groq](https://img.shields.io/badge/Groq_API-F55036?style=for-the-badge)
+![Languages](https://img.shields.io/badge/Languages-8_Indian-2E7D32?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Active-brightgreen?style=for-the-badge)
+
+</div>
 
 ---
 
 ## 📖 Overview
 
-Many farmers in India lack quick access to agronomy experts, up-to-date information on government schemes, or advice in their mother tongue. **AI Farmer Assistant** is a lightweight, single-page web application that fixes this by combining:
+**FarmVision AI** is a single-file, browser-based agricultural assistant built with **React** and powered by the **Groq Chat Completions API** (`openai/gpt-oss-120b`). It helps Indian farmers:
 
-- A large language model (Anthropic's Claude) for AI-generated agricultural guidance
-- **Voice input** so farmers can speak instead of type
-- **Voice output** so answers can be read aloud
-- Support for **8 Indian languages**
+- Diagnose crop diseases from symptoms and leaf photos
+- Ask farming questions by **text or voice** in multiple Indian languages
+- View district-level crop analytics and market insights
+- Check eligibility for government agricultural schemes
+- Share and track disease outbreaks with the local farming community
 
-The whole app is a single `farmer_assistant.html` file with no build step, no framework, and no dependencies to install.
+No build step, no backend, no installation of dependencies. Just open the app and start farming smarter.
+
+---
+
+## 📑 Table of Contents
+
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [Getting Started](#-getting-started)
+- [API Key Setup](#-api-key-setup)
+- [App Sections](#-app-sections)
+- [Screenshots](#-screenshots)
+- [Project Structure](#-project-structure)
+- [Security Notes](#-security-notes)
+- [Disclaimer](#-disclaimer)
+- [Contributing](#-contributing)
+- [License](#-license)
 
 ---
 
@@ -27,63 +48,21 @@ The whole app is a single `farmer_assistant.html` file with no build step, no fr
 
 | Feature | Description |
 |---|---|
-| 🌐 **8 languages** | English, Hindi, Telugu, Tamil, Marathi, Kannada, Gujarati, Punjabi |
-| 🎤 **Voice input** | Speak your question using the browser's Speech Recognition API, in the selected language's locale |
-| 🔊 **Voice output** | Listen to any answer with Text-to-Speech, with a start/stop toggle |
-| ⚡ **Quick questions** | One-tap prompts for common topics, pre-translated into every supported language |
-| 💬 **Chat history** | Timestamped conversation, newest first, with a one-click clear |
-| 🧠 **Domain-tuned AI** | A custom system prompt focuses the model on Indian agriculture |
-| 📱 **Responsive UI** | Works on desktop, tablet and mobile |
-| 📞 **Helpline** | Kisan Call Center number (1800-180-1551) shown in the footer |
-
-### Topics covered
-
-- 🌿 **Crop disease and pest control**: identification, organic and chemical treatments
-- 💊 **Fertilizer guidance**: schedules and doses per acre
-- 💰 **Market information**: MSP, selling strategy, e-NAM
-- 💧 **Irrigation**: drip and sprinkler methods, PMKSY subsidies
-- 🏛️ **Government schemes**: PM-KISAN, PMFBY (crop insurance), KCC, Soil Health Card, PM-KUSUM, PKVY
-- 🌱 **Organic farming**: getting started and certification
-- 🪨 **Soil health**: testing and improvement
-- 🌦️ **Weather and seasons**: Kharif, Rabi and Zaid cropping patterns
+| 🔬 **Disease Diagnosis** | AI diagnosis with confidence %, severity, treatment plan, cost per acre and prevention tips |
+| 💬 **Multilingual Assistant** | Auto-detects language and replies in Telugu, Hindi, Tamil, English or mixed |
+| 🎤 **Voice Input** | Speech recognition in 8 Indian languages via the Web Speech API |
+| 📊 **Crop Analytics** | Yield forecast, market price trend, soil health, NDVI and 7-day weather strip |
+| 🏛️ **Scheme Matcher** | Personalised eligibility, estimated benefits and next steps |
+| 🗺️ **Community Reports** | Local outbreak feed with severity badges and upvotes |
 
 ---
 
-## 🖥️ Demo Workflow
+## 🛠 Tech Stack
 
-1. **Choose a language** for the response (the AI answers *only* in this language, whatever language you type in).
-2. **Ask a question** by typing, speaking (🎤), or tapping a Quick Question button.
-3. Click **Get Answer** (or press `Ctrl + Enter`).
-4. Read the formatted answer, or press **🔊 Speak** to hear it.
-
----
-
-## 🏗️ How It Works
-
-```
-┌────────────┐   text / voice   ┌──────────────────┐   POST /v1/messages   ┌─────────────┐
-│   Farmer   │ ───────────────► │  Browser (HTML/  │ ────────────────────► │  Claude API │
-│            │ ◄─────────────── │  CSS/JavaScript) │ ◄──────────────────── │  (Anthropic)│
-└────────────┘  text + speech   └──────────────────┘   answer in language  └─────────────┘
-                                   │            ▲
-                          Web Speech API   Speech Synthesis
-                          (voice input)    (voice output)
-```
-
-1. **Language selection** sets both the AI response language and the voice locale (e.g. `hi-IN`, `te-IN`, `ta-IN`).
-2. **System prompt** instructs Claude to act as an expert Indian farming advisor, answer strictly in the selected language, and include quantities, costs in ₹, and helpline numbers where relevant.
-3. **Voice input** uses the browser's `SpeechRecognition` / `webkitSpeechRecognition` API.
-4. **Voice output** uses `speechSynthesis`, matching an installed voice to the selected language and truncating very long answers to 1,500 characters.
-5. **Rendering** escapes HTML for safety, then converts `**bold**`, `*italic*` and line breaks for display.
-
----
-
-## 🧰 Tech Stack
-
-- **Frontend:** HTML5, CSS3 (custom properties, Grid, Flexbox), vanilla JavaScript (ES6+)
-- **AI:** Anthropic Claude via the Messages API (`claude-sonnet-4-20250514`, `max_tokens: 1000`)
-- **Browser APIs:** Web Speech API (recognition and synthesis)
-- **Fonts:** Google Fonts, *Baloo 2* and *Hind*
+- **Frontend:** HTML5, JavaScript, React (single-file application)
+- **AI Model:** `openai/gpt-oss-120b` via [Groq API](https://console.groq.com)
+- **Voice:** Browser Web Speech API
+- **Languages supported for voice:** `te-IN`, `hi-IN`, `ta-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `bn-IN`, `en-IN`
 
 ---
 
@@ -91,180 +70,138 @@ The whole app is a single `farmer_assistant.html` file with no build step, no fr
 
 ### Prerequisites
 
-- A modern browser. **Google Chrome or Microsoft Edge** is recommended for voice features.
-- An [Anthropic API key](https://console.anthropic.com/) (see the important note below).
-- A microphone, if you want voice input.
+- [VS Code](https://code.visualstudio.com/) with the [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) extension (`ritwickdey.LiveServer`)
+- Google Chrome or Microsoft Edge
+- A free Groq API key (see below)
 
-### Run locally
+### Run Locally
 
-```bash
-# 1. Clone the repository
-git clone https://github.com/kadakanchi-dikshitha/Farm-Vision-AI.git
-cd Farm-Vision-AI
+1. Clone the repository and open the `farmvision` folder in VS Code:
+   ```bash
+   git clone https://github.com/<your-username>/farmvision.git
+   cd farmvision
+   ```
+2. Configure your API key (see [API Key Setup](#-api-key-setup)).
+3. Right-click `krishimitra.html` → **Open with Live Server**.
+4. Visit:
+   ```
+   http://127.0.0.1:5500/krishimitra.html
+   ```
 
-# 2. Serve the file (voice input needs http://localhost or https)
-python3 -m http.server 8000
-
-# 3. Open in your browser
-# http://localhost:8000/farmer_assistant.html
-```
-
-> 💡 Microphone access is blocked on plain `file://` pages in many browsers, so use a local server as shown above.
+> 💡 Use `127.0.0.1` or `localhost` rather than opening the file directly. Browsers only allow **microphone voice input** in a secure or local-server context.
 
 ---
 
-## 🔐 Important: API Key & Security
+## 🔑 API Key Setup
 
-The current code calls `https://api.anthropic.com/v1/messages` **directly from the browser without an API key**. That works only in environments that inject credentials automatically (such as a Claude artifact preview). **When hosted on GitHub Pages or run locally, the request will be rejected.**
+An active **Groq API key** is required for all AI features. Your key is **never stored** inside `krishimitra.html`.
 
-> ⚠️ **Never put your Anthropic API key in front-end code.** Anyone who opens the page can read it from the browser's dev tools and use it at your expense.
+### 1. Get a Groq API key
 
-### Optional future improvement: Backend proxy
+1. Sign in at [console.groq.com](https://console.groq.com).
+2. Go to **API Keys → Create API Key**.
+3. Copy your `gsk_...` key.
 
-Keep the key on a server and have the front end call your proxy instead.
+### 2. Provide the key (choose one)
 
-**1. Example proxy (Node.js + Express):**
+**Option 1 — `env.js` (Recommended)**
+
+Create a file named `env.js` next to `krishimitra.html`:
 
 ```js
-// server.js
-import express from "express";
-
-const app = express();
-app.use(express.json());
-app.use(express.static("public")); // put farmer_assistant.html in /public
-
-app.post("/api/ask", async (req, res) => {
-  const { system, question } = req.body;
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-api-key": process.env.ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01",
-    },
-    body: JSON.stringify({
-      model: "claude-sonnet-4-20250514",
-      max_tokens: 1000,
-      system,
-      messages: [{ role: "user", content: question }],
-    }),
-  });
-  res.status(r.status).json(await r.json());
-});
-
-app.listen(3000, () => console.log("Running on http://localhost:3000"));
+const GROQ_API_KEY = "YOUR_GROQ_API_KEY_HERE";
 ```
 
- 
-**2. Run it:**
+**Option 2 — Enter it in the browser**
 
-First, configure `package.json` with:
-
-```json
-{
-  "type": "module"
-}
-```
-
-Install the required dependencies:
-
-```bash
-npm init -y
-npm install express
-```
-
-For Windows PowerShell, set your API key and start the server:
-
-```powershell
-$env:ANTHROPIC_API_KEY="your-key-here"
-node server.js
-```
-
-
-
-
-**3. Point the front end at your proxy.** In `farmer_assistant.html`, inside `sendQuestion()`, change the `fetch` call to:
-
-```js
-const response = await fetch('/api/ask', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ system: systemPrompt, question })
-});
-```
-
-Deploy the proxy on any Node host (Render, Railway, Fly.io, Vercel, etc.) and add rate limiting before making it public.
+If `env.js` is not found, the app shows an **Add Your Free Groq API Key** banner. Paste your `gsk_...` key and click **Save Key ✓**. The key is kept for the current session only.
 
 ---
 
-## 🗣️ Supported Languages
+## 🧭 App Sections
 
-| Language | Native name | Voice locale |
-|---|---|---|
-| English | English | `en-IN` |
-| Hindi | हिंदी | `hi-IN` |
-| Telugu | తెలుగు | `te-IN` |
-| Tamil | தமிழ் | `ta-IN` |
-| Marathi | मराठी | `mr-IN` |
-| Kannada | ಕನ್ನಡ | `kn-IN` |
-| Gujarati | ગુજરાતી | `gu-IN` |
-| Punjabi | ਪੰਜਾਬੀ | `pa-IN` |
+Use the top navigation bar to move between five sections.
 
-> Speech recognition and synthesis quality depends on the browser and the voices installed on the user's device. Some regional-language voices may need to be installed in the OS settings.
+### 🔬 Disease Detection
+- Choose from **12 Indian crops**: Rice, Tomato, Cotton, Wheat, Chilli, Groundnut, Maize, Sugarcane, Onion, Potato, Brinjal, Okra.
+- Describe symptoms in Telugu, Hindi or English, and optionally attach a leaf photo preview.
+- Receive: **disease name**, **AI confidence %**, **severity**, **description**, a **4-step chemical treatment plan with doses**, **estimated cost (₹/acre)** and **prevention tips**.
+
+### 💬 AI Assistant *(default view)*
+- Multilingual chat advisor with automatic language detection.
+- One-click **Quick Questions** for farming practices, irrigation, soil testing, mandi prices and schemes.
+- **Voice input** across 8 Indian languages.
+
+### 📊 Analytics
+- Select a **crop** and **district** (Guntur, Krishna, Warangal, Karimnagar, Nashik, Pune, Ludhiana, Jaipur, Coimbatore, Mysore).
+- Get AI-generated **yield forecast**, **market price and trend**, **best month to sell**, **irrigation countdown**, **NPK levels**, **soil pH**, **NDVI index** and a district-specific **advisory**, plus a 7-day weather strip.
+
+### 🏛️ Schemes
+- Covers **PM-KISAN**, **PMFBY**, **Soil Health Card**, **e-NAM**, **Kisan Credit Card** and **RKVY**.
+- Enter land size (acres), main crop, annual income and state to see **eligibility**, **estimated annual benefit**, the **priority scheme** and **next steps**.
+
+### 🗺️ Community
+- Browse local disease outbreak reports with location, timestamp, severity badge and upvotes.
+- Submit new reports (crop, disease/issue, district/location, severity) to the feed.
 
 ---
 
-## 📂 Project Structure
+## 📸 Screenshots
 
+### 🔬 Crop Disease Detection
+Telugu symptom description plus a leaf image (`rice.jpg`) produces the predicted disease, confidence score, severity, treatment doses, cost in ₹ and prevention tips.
+
+![Crop Disease Detection Output](screenshots/disease-diagnosis.png)
+
+### 💬 Multilingual Voice and Text Assistant
+Select **తెలుగు** (or Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali), tap the **🎤** button, describe a harvest or pest problem, and receive practical advice in the same language.
+
+![Telugu Voice Input and AI Response](screenshots/telugu-voice-assistant.png)
+
+### 📊 District-Wise Crop Analytics
+Yield forecast, price trend, 7-day weather, NPK soil health, pH, NDVI and advisory in one dashboard.
+
+![Crop Analytics Dashboard](screenshots/crop-analytics.png)
+
+### 🏛️ Government Scheme Eligibility
+Matches a farmer's profile against major agricultural schemes and highlights priority actions and expected benefits.
+
+![Government Scheme Eligibility](screenshots/schemes-eligibility.png)
+
+---
+
+## 📁 Project Structure
+
+```text
+farmvision/
+├── screenshots/
+│   ├── disease-diagnosis.png        # Disease detection input and output
+│   ├── telugu-voice-assistant.png   # Telugu voice/text input and AI response
+│   ├── crop-analytics.png           # District analytics and soil health
+│   └── schemes-eligibility.png      # Scheme eligibility results
+├── krishimitra.html                 # Main app (HTML + React + Groq API integration)
+├── rice.jpg                         # Sample leaf image for testing diagnosis
+├── env.js                           # Local-only API key file (Git-ignored)
+├── .gitignore                       # Excludes env.js / .env from commits
+└── README.md                        # Project documentation
 ```
-.
-├── farmer_assistant.html   # Complete app: UI, styles and logic in one file
-└── README.md
-```
-
-### Key functions in `farmer_assistant.html`
-
-| Function | Purpose |
-|---|---|
-| `selectLang()` | Sets the response language and voice locale |
-| `setQuick()` | Fills the input with a pre-translated quick question |
-| `setupRecognition()` / `toggleVoice()` | Configure and control speech-to-text |
-| `speakText()` | Reads an answer aloud with text-to-speech |
-| `sendQuestion()` | Builds the system prompt and calls the Claude API |
-| `renderChats()` | Renders the conversation history |
-| `clearChat()` | Resets the conversation |
 
 ---
 
-## 🛠️ Customization
+## 🔒 Security Notes
 
-- **Add a language:** add a button in `#langGrid` with `data-lang` and `data-voice`, add its name to `LANG_NAMES`, and add translations to each entry in `QUICK_QUESTIONS`.
-- **Add a quick topic:** add a new key to `QUICK_QUESTIONS` with all language variants, plus a matching `.quick-btn`.
-- **Change AI behavior:** edit the `systemPrompt` string in `sendQuestion()`.
-- **Change the model or length:** edit `model` and `max_tokens` in the API request.
-- **Re-theme:** adjust the CSS variables in `:root` (`--leaf`, `--sun`, `--soil`, and so on).
+> ⚠️ **Never commit or upload `env.js` to GitHub.**
 
----
-
-## ⚠️ Limitations & Disclaimer
-
-- **Not a replacement for experts.** Answers are AI-generated and may contain errors. Always verify pesticide and fertilizer doses with your local Krishi Vigyan Kendra (KVK), agriculture officer or a certified agronomist before applying them.
-- **No live data.** The assistant has no real-time connection to markets, weather services or government portals. "Market prices" answers are general guidance, not live mandi rates. Check [e-NAM](https://enam.gov.in/) or your local APMC for current prices.
-- **No conversation memory.** Each question is sent independently; earlier messages are shown in the UI but are not passed to the AI as context.
-- **Browser support.** Voice input works best in Chrome and Edge, and Firefox does not support speech recognition. It needs a network connection and microphone permission.
-- **Text only.** Image-based crop disease diagnosis is not currently supported.
+- `env.js` is listed in `.gitignore`, so Git ignores it automatically.
+- Manual uploads through the GitHub web interface (drag-and-drop) **do not respect `.gitignore`**. Double-check your files before uploading.
+- Because this is a client-side app, any key loaded into the browser is visible to that browser's user. Use a personal, rate-limited key and rotate it immediately if it is ever exposed.
+- If you accidentally publish a key, revoke it at [console.groq.com](https://console.groq.com) and create a new one.
 
 ---
 
-## 🗺️ Roadmap
+## ⚠️ Disclaimer
 
-- [ ] Backend proxy template included in the repo
-- [ ] Conversation memory (multi-turn context)
-- [ ] Photo upload for crop disease detection
-- [ ] Live mandi prices via the Agmarknet / e-NAM data
-- [ ] Weather forecast integration by location
-- [ ] Offline-friendly PWA and installable app
-- [ ] More languages (Bengali, Odia, Malayalam, Assamese)
+FarmVision AI provides AI-generated suggestions for **informational purposes only**. Disease diagnoses, chemical doses, costs, market prices, yield forecasts and scheme eligibility may be inaccurate. Always verify with a local agricultural officer, Krishi Vigyan Kendra (KVK) or an official source before applying pesticides, making financial decisions or applying for schemes.
 
 ---
 
@@ -278,34 +215,16 @@ Contributions are welcome!
 4. Push the branch: `git push origin feature/your-feature`
 5. Open a Pull Request
 
-Translation improvements from native speakers are especially appreciated.
+---
+
+## 📄 License
+
+Add your preferred license here (for example, MIT) and include a `LICENSE` file in the repository.
 
 ---
 
-## 📞 Helpful Resources
+<div align="center">
 
-- **Kisan Call Center:** 1800-180-1551 (toll-free)
-- [PM-KISAN](https://pmkisan.gov.in/)
-- [PMFBY Crop Insurance](https://pmfby.gov.in/)
-- [Soil Health Card](https://soilhealth.dac.gov.in/)
-- [e-NAM](https://enam.gov.in/)
+Made with 🌱 for Indian farmers
 
----
-
-
-
-## License
-
-No license has been added to this project yet.
-
----
-
-## 👤 Author
-
-**Dikshitha Kadakanchi**
-
-GitHub: [@kadakanchi-dikshitha](https://github.com/kadakanchi-dikshitha)
-
----
-
-<p align="center">Made with ❤️ for Indian farmers 🇮🇳</p>
+</div>
